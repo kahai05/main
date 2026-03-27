@@ -55,3 +55,20 @@ class ExamSystem:
 
         except FileNotFoundError:  # 捕获文件丢失异常
             print(f"【系统严重异常】找不到文件 '{self.file_path}'，请确认该文件与本代码位于同一目录下！")  # 给出友好的错误定位提示
+
+   def search_student(self):
+        """功能1：查找学生信息"""
+        stu_id = input("\n请输入要查询的学号：").strip()
+
+        # 调用静态方法进行格式校验
+        if not self.validate_student_id(stu_id):
+            print("【提示】学号格式不合法，请输入7位纯数字学号。")
+            return
+
+        # 利用字典的高效查询
+        student = self.students_dict.get(stu_id)
+        if student:
+            print(student)  # 这里会自动调用 Student 类里的 __str__ 方法
+        else:
+            print(f"【查无此人】系统中不存在学号为 '{stu_id}' 的学生。")
+
