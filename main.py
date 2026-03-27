@@ -72,3 +72,28 @@ class ExamSystem:
         else:
             print(f"【查无此人】系统中不存在学号为 '{stu_id}' 的学生。")
 
+    def random_roll_call(self):
+        """功能2：随机点名"""
+        # [人工逐行审查注释开始]
+        input_str = input("\n请输入需要随机点名的学生数量：").strip()  # 接收用户输入，并去除首尾空格
+
+        try:  # 开启异常捕获，防范用户乱输入引发系统崩溃
+            num = int(input_str)  # 尝试将用户输入的字符串强制转换为整数（核心风险点：非数字会引发 ValueError）
+
+            total_students = len(self.students_list)  # 获取系统当前载入的学生总人数
+
+            if num <= 0 or num > total_students:  # 逻辑校验：点名人数不能是负数、0，且不能超过总人数（硬性要求）
+                print(f"【数量非法】输入数值超出有效范围，请输入 1 到 {total_students} 之间的整数。")  # 提示有效边界
+                return  # 提前结束当前方法，防止后续代码执行
+
+            # random.sample 是标准库函数，能从列表中无放回地随机抽取指定数量的元素，完美满足“不重复随机”的要求
+            lucky_students = random.sample(self.students_list, num)
+
+            print(f"--- 本次随机点名的 {num} 位同学是 ---")  # 打印分割线
+            for idx, stu in enumerate(lucky_students, 1):  # 使用 enumerate 生成带序号的迭代，起始值为 1
+                print(f"{idx}. {stu.name} (学号: {stu.student_id})")  # 格式化输出被点名学生的关键信息
+
+        except ValueError:  # 专门捕获 int() 转换失败时抛出的非数值异常
+            print("【输入格式错误】您输入的不是纯数字字符，点名失败！")
+
+            
