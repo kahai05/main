@@ -96,4 +96,99 @@ class ExamSystem:
         except ValueError:  # 专门捕获 int() 转换失败时抛出的非数值异常
             print("【输入格式错误】您输入的不是纯数字字符，点名失败！")
 
-            
+    def generate_exam_schedule(self):
+        """功能3：生成考场安排表"""
+        if not self.students_list:
+            print("数据为空，无法生成考场安排表！")
+            return
+
+        # 浅拷贝一份列表用于打乱，避免破坏原始数据的顺序
+        self.shuffled_students = self.students_list.copy()
+        random.shuffle(self.shuffled_students)  # 就地随机打乱列表顺序
+
+        # 获取当前时间并格式化
+        current_time = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
+        output_file = "考场安排表.txt"
+
+        try:
+            with open(output_file, "w", encoding="utf-8") as f:
+                f.write(f"生成时间：{current_time}\n")  # 写入首行时间要求
+                f.write("-" * 30 + "\n")
+                f.write("座位号\t姓名\t学号\n")
+
+                for seat_num, student in enumerate(self.shuffled_students, start=1):
+                    f.write(f"{seat_num}\t{student.name}\t{student.student_id}\n")
+            print(f"\n【成功】考场安排表已生成：{os.path.abspath(output_file)}")
+        except Exception as e:
+            print(f"写入考场安排表时发生错误：{e}")
+
+    def generate_admission_tickets(self):
+        """功能4：生成准考证目录与文件"""
+        if not self.shuffled_students:
+            print("\n【逻辑冲突】请先执行功能[3]生成考场安排表，否则无法确定座位号！")
+            return
+
+        folder_name = "准考证"
+
+        # 检查文件夹是否存在，不存在则创建
+        if not os.path.exists(folder_name):
+            os.makedirs(folder_name)
+
+        try:
+            for seat_num, student in enumerate(self.shuffled_students, start=1):
+                # 格式化文件名，如：01.txt, 02.txt (使用 :02d 进行补零)
+                filename = f"{seat_num:02d}.txt"
+                file_path = os.path.join(folder_name, filename)  # 使用 os 拼接跨平台兼容的路径
+
+                with open(file_path, "w", encoding="utf-8") as f:
+                    f.write(f"============ 准考证 ============\n")
+                    f.write(f"考场座位号：{seat_num}\n")
+                    f.write(f"考生姓名：{student.name}\n")
+                    f.write(f"考生学号：{student.student_id}\n")
+                    f.write(f"所属学院：{student.college}\n")
+                    f.write(f"================================\n")
+
+            print(f"\n【成功】已成功生成 {len(self.shuffled_students)} 份准考证，存放于 '{folder_name}' 文件夹中。")
+        except Exception as e:
+            print(f"写入准考证文件时发生错误：{e}")
+
+    def run(self):
+        """系统主运行循环"""
+        print("====== 欢迎使用学生信息与考场管理系统 ======")
+        self.load_data()
+
+        if not self.students_list:
+            return  # 加载失败直接退出
+
+        while True:
+            print("\n" + "=" * 40)
+            print("1. 查找学生信息")
+            print("2. 随机点名抽查")
+            print("3. 生成全班考场安排表")
+            print("4. 批量生成准考证文件")
+            print("0. 退出系统")
+            print("=" * 40)
+
+            choice = input("请输入功能序号 (0-4)：").strip()
+
+            if choice == '1':
+                self.search_student()
+            elif choice == '2':
+                self.random_roll_call()
+            elif choice == '3':
+                self.generate_exam_schedule()
+            elif choice == '4':
+                self.generate_admission_tickets()
+            elif choice == '0':
+                print("感谢使用，系统已安全退出。")
+                break
+            else:
+                print("无效指令，请输入 0 到 4 之间的数字。")
+
+
+# 模块 3：程序入口
+if __name__ == "__main__":
+    # 实例化系统控制器，指定需要读取的源文件
+    system = ExamSystem("人工智能编程语言学生名单.txt")
+    # 启动系统的主事件循环
+    system.run()
